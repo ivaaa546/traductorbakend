@@ -43,14 +43,14 @@ export class CleanupService {
 
     const intervalMs = this.config.autoCleanup.intervalHours * 60 * 60 * 1000;
 
-    console.log(`🧹 Iniciando limpieza automática cada ${this.config.autoCleanup.intervalHours} horas`);
+    console.log(`Iniciando limpieza automática cada ${this.config.autoCleanup.intervalHours} horas`);
 
     setInterval(async () => {
       try {
         const result = await this.performFullCleanup();
-        console.log(`🧹 Limpieza automática completada: ${JSON.stringify(result)}`);
+        console.log(`Limpieza automática completada: ${JSON.stringify(result)}`);
       } catch (error) {
-        console.error('❌ Error en limpieza automática:', error.message);
+        console.error('Error en limpieza automática:', error.message);
       }
     }, intervalMs);
 
@@ -87,11 +87,11 @@ export class CleanupService {
       results.details.translations = LibreTranslateService.cleanupOldTranslations(config.retention.translations);
       results.details.audioDubs = PiperTTSService.cleanupOldAudio(config.retention.audioDubs);
 
-      console.log(`✅ Limpieza completada: ${results.deletedFiles} archivos eliminados, ${(results.freedSpace / 1024 / 1024).toFixed(2)} MB liberados`);
+      console.log(`Limpieza completada: ${results.deletedFiles} archivos eliminados, ${(results.freedSpace / 1024 / 1024).toFixed(2)} MB liberados`);
 
       return results;
     } catch (error) {
-      console.error('❌ Error en limpieza completa:', error.message);
+      console.error('Error en limpieza completa:', error.message);
       throw error;
     }
   }
@@ -216,7 +216,7 @@ export class CleanupService {
 
       return stats;
     } catch (error) {
-      console.error('❌ Error obteniendo estadísticas de almacenamiento:', error.message);
+      console.error('Error obteniendo estadísticas de almacenamiento:', error.message);
       throw error;
     }
   }
@@ -290,6 +290,6 @@ export class CleanupService {
   // Configurar el servicio
   static configure(newConfig) {
     this.config = { ...this.config, ...newConfig };
-    console.log('⚙️ Configuración de Cleanup actualizada');
+    console.log('Configuración de Cleanup actualizada');
   }
 }

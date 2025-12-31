@@ -57,7 +57,7 @@ export class PiperTTSService {
       const filename = `piper-${language}-${timestamp}.wav`;
       const outputPath = path.join(this.config.outputPath, filename);
 
-      console.log(`🎵 Sintetizando texto con Piper TTS (voz: ${selectedVoice})`);
+      console.log(`Sintetizando texto con Piper TTS (voz: ${selectedVoice})`);
 
       // Ejecutar Piper TTS
       const result = await this.executePiper(text, selectedVoice, outputPath, options);
@@ -84,7 +84,7 @@ export class PiperTTSService {
       }
 
     } catch (error) {
-      console.error('❌ Error en Piper TTS:', error.message);
+      console.error('Error en Piper TTS:', error.message);
 
       // Intentar fallback con una voz más básica
       const fallbackResult = await this.tryFallbackSynthesis(text, language);
@@ -145,7 +145,7 @@ export class PiperTTSService {
       });
 
       piper.on('error', (err) => {
-        console.error(`❌ Error ejecutando Piper: ${err.message}`);
+        console.error(`Error ejecutando Piper: ${err.message}`);
         resolve({
           success: false,
           error: `Error al iniciar Piper: ${err.message} (Intenta instalar piper o verificar PIPER_PATH)`,
@@ -195,12 +195,12 @@ export class PiperTTSService {
   // Fallback con una voz más simple
   static async tryFallbackSynthesis(text, language) {
     try {
-      console.warn(`⚠️ FALLBACK: Piper TTS falló. Usando generador de tonos básico.`);
-      console.warn(`ℹ️ Verifica que el binario de Piper exista en: ${this.config.piperPath}`);
-      console.warn(`ℹ️ Y que los modelos existan en: ${this.config.modelsPath}`);
+      console.warn(`FALLBACK: Piper TTS falló. Usando generador de tonos básico.`);
+      console.warn(`Verifica que el binario de Piper exista en: ${this.config.piperPath}`);
+      console.warn(`Y que los modelos existan en: ${this.config.modelsPath}`);
 
       // Usar FFmpeg para generar un tono de audio simulado (ya que Piper no está instalado)
-      console.warn('⚠️ Generando audio simulado con FFmpeg (Piper no encontrado)');
+      console.warn('Generando audio simulado con FFmpeg (Piper no encontrado)');
 
       const fallbackVoice = 'ffmpeg-mock';
       const timestamp = Date.now();
@@ -218,12 +218,12 @@ export class PiperTTSService {
           outputPath
         ];
 
-        console.log(`🎤 Ejecutando FFmpeg Mock: ${ffmpegPath} ${args.join(' ')}`);
+        console.log(`Ejecutando FFmpeg Mock: ${ffmpegPath} ${args.join(' ')}`);
 
         const ffmpeg = spawn(ffmpegPath, args);
 
         ffmpeg.on('error', (err) => {
-          console.error('❌ Error spawn FFmpeg Fallback:', err.message);
+          console.error('Error spawn FFmpeg Fallback:', err.message);
           reject(err);
         });
 
@@ -341,10 +341,10 @@ export class PiperTTSService {
         }
       });
 
-      console.log(`🧹 Limpieza de audio TTS: ${cleaned} archivos eliminados`);
+      console.log(`Limpieza de audio TTS: ${cleaned} archivos eliminados`);
       return cleaned;
     } catch (error) {
-      console.error('❌ Error en limpieza de audio TTS:', error.message);
+      console.error('Error en limpieza de audio TTS:', error.message);
       return 0;
     }
   }

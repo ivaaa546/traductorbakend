@@ -21,7 +21,7 @@ export class WhisperCppService {
         outputFormat = 'json'
       } = options;
 
-      console.log(`🔊 Iniciando transcripción con whisper.cpp: ${audioPath}`);
+      console.log(`Iniciando transcripción con whisper.cpp: ${audioPath}`);
 
       // Verificar que el archivo existe
       if (!fs.existsSync(audioPath)) {
@@ -60,7 +60,7 @@ export class WhisperCppService {
         path.resolve(audioPath)              // Archivo de audio con path absoluto
       ];
 
-      console.log(`🎯 Ejecutando: ${WHISPER_PATH} ${args.join(' ')}`);
+      console.log(`Ejecutando: ${WHISPER_PATH} ${args.join(' ')}`);
 
       // Ejecutar whisper.cpp
       const result = await new Promise((resolve, reject) => {
@@ -72,7 +72,7 @@ export class WhisperCppService {
         const audioPathResolved = path.resolve(audioPath).replace(/\//g, '\\');
         const outputDirResolved = path.resolve(outputDir).replace(/\//g, '\\');
 
-        console.log(`🎯 Paths resueltos:`);
+        console.log(`Paths resueltos:`);
         console.log(`  Whisper: ${whisperPath}`);
         console.log(`  Modelo: ${modelPath}`);
         console.log(`  Audio: ${audioPathResolved}`);
@@ -84,7 +84,7 @@ export class WhisperCppService {
           stdio: ['pipe', 'pipe', 'pipe']
         };
 
-        console.log('🎯 Comando completo:', whisperPath, args.join(' '));
+        console.log('Comando completo:', whisperPath, args.join(' '));
 
         // Para Windows, usar cmd
         const whisperProcess = spawn('cmd', ['/c', `${whisperPath} ${args.join(' ')}`], options);
@@ -106,30 +106,30 @@ export class WhisperCppService {
 
         whisperProcess.on('close', (code) => {
           const processingTime = Date.now() - startTime;
-          console.log(`🔚 whisper.cpp terminó con código ${code} en ${processingTime}ms`);
-          console.log(`📊 stderr: ${stderr}`);
+          console.log(`whisper.cpp terminó con código ${code} en ${processingTime}ms`);
+          console.log(`stderr: ${stderr}`);
 
           if (code === 0) {
-            console.log(`✅ whisper.cpp completado exitosamente`);
+            console.log(`whisper.cpp completado exitosamente`);
 
             // Intentar leer el archivo JSON generado
             try {
               const jsonPath = path.join(outputDirResolved, `${audioFileName}.json`);
-              console.log(`🔍 Buscando JSON en: ${jsonPath}`);
+              console.log(`Buscando JSON en: ${jsonPath}`);
 
               if (fs.existsSync(jsonPath)) {
                 const jsonData = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
-                console.log(`🔍 JSON generado por whisper.cpp contiene: ${Object.keys(jsonData).join(', ')}`);
+                console.log(`JSON generado por whisper.cpp contiene: ${Object.keys(jsonData).join(', ')}`);
 
                 // Verificar si hay transcripción en diferentes formatos
                 if (jsonData.transcription && Array.isArray(jsonData.transcription)) {
                   transcriptText = jsonData.transcription.map(seg => seg.text).join(' ');
-                  console.log(`📄 Texto extraído de transcripción array: ${transcriptText.substring(0, 100)}...`);
+                  console.log(`Texto extraído de transcripción array: ${transcriptText.substring(0, 100)}...`);
                 } else if (jsonData.text) {
                   transcriptText = jsonData.text;
-                  console.log(`📄 Texto encontrado en jsonData.text: ${transcriptText.substring(0, 100)}...`);
+                  console.log(`Texto encontrado en jsonData.text: ${transcriptText.substring(0, 100)}...`);
                 } else {
-                  console.warn('⚠️ No se encontró texto en la estructura JSON, intentando fallback de búsqueda recursiva...');
+                  console.warn('No se encontró texto en la estructura JSON, intentando fallback de búsqueda recursiva...');
 
                   // Buscar recursivamente en toda la estructura como último recurso
                   const findTextRecursively = (obj) => {
@@ -158,12 +158,12 @@ export class WhisperCppService {
                   };
 
                   transcriptText = findTextRecursively(jsonData);
-                  console.log(`📄 Texto encontrado recursivamente: ${transcriptText.substring(0, 100)}...`);
+                  console.log(`Texto encontrado recursivamente: ${transcriptText.substring(0, 100)}...`);
                 }
 
                 // Si aún no hay texto, extraer del stdout
                 if (!transcriptText) {
-                  console.log('📄 Extrayendo texto del stdout como último recurso...');
+                  console.log('Extrayendo texto del stdout como último recurso...');
                   const lines = stdout.split('\n');
                   const transcriptLines = lines.filter(line => {
                     const trimmed = line.trim();
@@ -176,11 +176,11 @@ export class WhisperCppService {
                       !trimmed.includes('system_info');
                   });
                   transcriptText = transcriptLines.join(' ');
-                  console.log(`📄 Texto extraído de stdout: ${transcriptText.substring(0, 100)}...`);
+                  console.log(`Texto extraído de stdout: ${transcriptText.substring(0, 100)}...`);
                 }
               }
             } catch (parseError) {
-              console.warn('⚠️ Error parseando JSON, usando stdout:', parseError.message);
+              console.warn('Error parseando JSON, usando stdout:', parseError.message);
               transcriptText = stdout;
             }
 
@@ -196,19 +196,19 @@ export class WhisperCppService {
               args: args
             });
           } else {
-            console.error(`❌ whisper.cpp falló con código ${code}`);
+            console.error(`whisper.cpp falló con código ${code}`);
             reject(new Error(`whisper.cpp falló con código ${code}: ${stderr}`));
           }
         });
 
         whisperProcess.on('error', (error) => {
-          console.error(`❌ Error iniciando whisper.cpp: ${error.message}`);
+          console.error(`Error iniciando whisper.cpp: ${error.message}`);
           reject(new Error(`Error ejecutando whisper.cpp: ${error.message}`));
         });
 
         // Timeout (10 minutos)
         const timeout = setTimeout(() => {
-          console.log('⏰ Timeout, matando proceso...');
+          console.log('Timeout, matando proceso...');
           whisperProcess.kill();
           reject(new Error('Timeout en la transcripción (10 minutos)'));
         }, 10 * 60 * 1000);
@@ -221,7 +221,7 @@ export class WhisperCppService {
       return result;
 
     } catch (error) {
-      console.error('❌ Error en WhisperCppService:', error.message);
+      console.error('Error en WhisperCppService:', error.message);
       return {
         success: false,
         error: error.message,
@@ -342,10 +342,10 @@ export class WhisperCppService {
         }
       });
 
-      console.log(`🧹 Limpieza de transcripciones whisper.cpp: ${cleaned} archivos eliminados`);
+      console.log(`Limpieza de transcripciones whisper.cpp: ${cleaned} archivos eliminados`);
       return cleaned;
     } catch (error) {
-      console.error('❌ Error en limpieza de transcripciones:', error.message);
+      console.error('Error en limpieza de transcripciones:', error.message);
       return 0;
     }
   }

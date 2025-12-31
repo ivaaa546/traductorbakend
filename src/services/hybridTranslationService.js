@@ -43,7 +43,7 @@ export class HybridTranslationService {
     // Si el idioma origen es igual al destino, forzar auto-detección
     // Esto corrige casos donde el usuario selecciona "Español" como origen para un video en Inglés
     if (sourceLang === targetLang) {
-      console.log(`⚠️ Idioma origen igual al destino (${sourceLang}). Forzando 'auto' para detectar idioma real.`);
+      console.log(`Idioma origen igual al destino (${sourceLang}). Forzando 'auto' para detectar idioma real.`);
       sourceLang = 'auto';
     }
 
@@ -68,7 +68,7 @@ export class HybridTranslationService {
         // Google Translate devuelve: [[[traduccion], idioma_original, confianza], ...]
         let translatedText = '';
 
-        console.log(`🔍 [GOOGLE DEBUG] Respuesta cruda:`, JSON.stringify(response.data, null, 2));
+        console.log(`[GOOGLE DEBUG] Respuesta cruda:`, JSON.stringify(response.data, null, 2));
 
         if (Array.isArray(response.data[0])) {
           // Extraer todas las traducciones y concatenarlas
@@ -77,10 +77,10 @@ export class HybridTranslationService {
           translatedText = translations.join('');
         }
 
-        console.log(`🔍 [GOOGLE DEBUG] Segmentos encontrados:`, response.data[0].length);
-        console.log(`🔍 [GOOGLE DEBUG] Traducciones extraídas:`, response.data[0].map((item, i) => ({ segment: i + 1, translation: item[0] })));
-        console.log(`🔍 [GOOGLE DEBUG] Array de traducciones:`, response.data[0].map(item => item[0]));
-        console.log(`🔍 [GOOGLE DEBUG] Texto final (${translatedText.length} chars):`, translatedText.substring(0, 200));
+        console.log(`[GOOGLE DEBUG] Segmentos encontrados:`, response.data[0].length);
+        console.log(`[GOOGLE DEBUG] Traducciones extraídas:`, response.data[0].map((item, i) => ({ segment: i + 1, translation: item[0] })));
+        console.log(`[GOOGLE DEBUG] Array de traducciones:`, response.data[0].map(item => item[0]));
+        console.log(`[GOOGLE DEBUG] Texto final (${translatedText.length} chars):`, translatedText.substring(0, 200));
 
         if (translatedText && translatedText.trim().length > 0) {
           return {
@@ -101,7 +101,7 @@ export class HybridTranslationService {
       throw new Error('Formato de respuesta inválido');
 
     } catch (error) {
-      console.warn('⚠️ Error en Google Translate:', error.message);
+      console.warn('Error en Google Translate:', error.message);
       return {
         success: false,
         error: error.message,
@@ -112,7 +112,7 @@ export class HybridTranslationService {
 
   // Traducción fallback simple
   static async translateFallback(text, sourceLang, targetLang) {
-    console.warn('⚠️ Usando fallback de traducción simple');
+    console.warn('Usando fallback de traducción simple');
 
     const fallbackText = `${this.config.fallback.message}${text}`;
 
@@ -146,20 +146,20 @@ export class HybridTranslationService {
         fs.mkdirSync(translationsDir, { recursive: true });
       }
 
-      console.log(`🌍 Iniciando traducción híbrida: ${sourceLang} → ${targetLang}`);
-      console.log(`📝 Texto original (${text.length} chars): ${text.substring(0, 100)}...`);
+      console.log(`Iniciando traducción híbrida: ${sourceLang} → ${targetLang}`);
+      console.log(`Texto original (${text.length} chars): ${text.substring(0, 100)}...`);
 
       let translationResult = null;
 
       // Intentar con Google Translate primero
       if (this.config.googleTranslateApi.enabled) {
-        console.log('🔄 Intentando traducción con Google Translate...');
+        console.log('Intentando traducción con Google Translate...');
         translationResult = await this.translateWithGoogle(text, sourceLang, targetLang);
       }
 
       // Si Google Translate falla, usar fallback
       if (!translationResult || !translationResult.success) {
-        console.log('⚠️ Google Translate falló, usando fallback...');
+        console.log('Google Translate falló, usando fallback...');
         translationResult = await this.translateFallback(text, sourceLang, targetLang);
       }
 
@@ -178,12 +178,12 @@ export class HybridTranslationService {
 
       fs.writeFileSync(translationFile, JSON.stringify(translationData, null, 2));
 
-      console.log(`✅ Traducción híbrida completada: ${translationResult.translatedText.substring(0, 100)}...`);
+      console.log(`Traducción híbrida completada: ${translationResult.translatedText.substring(0, 100)}...`);
 
       return translationResult;
 
     } catch (error) {
-      console.error('❌ Error en HybridTranslationService:', error.message);
+      console.error('Error en HybridTranslationService:', error.message);
 
       // Guardar error para debugging
       try {
@@ -202,7 +202,7 @@ export class HybridTranslationService {
 
         fs.writeFileSync(errorFile, JSON.stringify(errorData, null, 2));
       } catch (saveError) {
-        console.warn('⚠️ No se pudo guardar el archivo de error:', saveError.message);
+        console.warn('No se pudo guardar el archivo de error:', saveError.message);
       }
 
       return {

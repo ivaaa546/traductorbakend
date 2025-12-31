@@ -74,7 +74,7 @@ export class EdgeTTSService {
             const filename = `edge-${language}-${timestamp}.mp3`;
             const outputPath = path.join(this.config.outputPath, filename);
 
-            console.log(`🎵 Sintetizando con Edge TTS (voz: ${selectedVoice})`);
+            console.log(`Sintetizando con Edge TTS (voz: ${selectedVoice})`);
 
             const startTime = Date.now();
 
@@ -106,7 +106,7 @@ export class EdgeTTSService {
                 const stats = fs.statSync(outputPath);
                 const processingTime = Date.now() - startTime;
 
-                console.log(`✅ Edge TTS completado en ${processingTime}ms`);
+                console.log(`Edge TTS completado en ${processingTime}ms`);
 
                 return {
                     success: true,
@@ -122,12 +122,12 @@ export class EdgeTTSService {
                 };
 
             } catch (execError) {
-                console.error('❌ Error ejecutando Edge TTS:', execError.message);
+                console.error('Error ejecutando Edge TTS:', execError.message);
                 throw new Error(`Edge TTS falló: ${execError.message}`);
             }
 
         } catch (error) {
-            console.error('❌ Error en EdgeTTSService:', error.message);
+            console.error('Error en EdgeTTSService:', error.message);
             return {
                 success: false,
                 error: error.message,
@@ -182,10 +182,10 @@ export class EdgeTTSService {
                 }
             });
 
-            console.log(`🧹 Limpieza de audio Edge TTS: ${cleaned} archivos eliminados`);
+            console.log(`Limpieza de audio Edge TTS: ${cleaned} archivos eliminados`);
             return cleaned;
         } catch (error) {
-            console.error('❌ Error en limpieza de audio Edge TTS:', error.message);
+            console.error('Error en limpieza de audio Edge TTS:', error.message);
             return 0;
         }
     }

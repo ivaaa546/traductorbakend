@@ -18,7 +18,7 @@ async function checkProcess() {
     );
     
     const processId = startResponse.data.processId;
-    console.log(`🚀 Proceso iniciado: ${processId}`);
+    console.log(`Proceso iniciado: ${processId}`);
     
     // Monitorear con más detalles
     let lastProgress = 0;
@@ -28,30 +28,30 @@ async function checkProcess() {
         const statusResponse = await axios.get(`http://localhost:3000/api/video/status/${processId}`);
         const process = statusResponse.data;
         
-        console.log(`\n⏱️ ${new Date().toLocaleTimeString()} - Estado: ${process.status} (${process.progress}%)`);
+        console.log(`\n${new Date().toLocaleTimeString()} - Estado: ${process.status} (${process.progress}%)`);
         
         // Mostrar logs del servidor directamente si hay errores
         if (process.error) {
-          console.log(`🚨 Error: ${process.error}`);
+          console.log(`Error: ${process.error}`);
         }
         
         if (process.status === 'completed') {
-          console.log('🎉 ¡COMPLETADO!');
-          console.log('📊 Resultados:');
-          console.log(`📹 Video: ${process.result?.videoPath?.split('\\').pop() || 'N/A'}`);
-          console.log(`📝 Transcripción: ${process.result?.transcriptPath?.split('\\').pop() || 'N/A'}`);
-          console.log(`🌍 Traducción: ${process.result?.originalText ? process.result.originalText.substring(0, 100) + '...' : 'N/A'}`);
-          console.log(`🔤 Texto traducido: ${process.result?.translatedText ? process.result.translatedText.substring(0, 100) + '...' : 'N/A'}`);
+          console.log('¡COMPLETADO!');
+          console.log('Resultados:');
+          console.log(`Video: ${process.result?.videoPath?.split('\\').pop() || 'N/A'}`);
+          console.log(`Transcripción: ${process.result?.transcriptPath?.split('\\').pop() || 'N/A'}`);
+          console.log(`Traducción: ${process.result?.originalText ? process.result.originalText.substring(0, 100) + '...' : 'N/A'}`);
+          console.log(`Texto traducido: ${process.result?.translatedText ? process.result.translatedText.substring(0, 100) + '...' : 'N/A'}`);
           return;
         }
         
         if (process.status === 'failed') {
-          console.log(`❌ FALLIDO: ${process.error}`);
+          console.log(`FALLIDO: ${process.error}`);
           return;
         }
         
         if (process.progress !== lastProgress) {
-          console.log(`📈 Progreso actualizado: ${lastProgress}% → ${process.progress}%`);
+          console.log(`Progreso actualizado: ${lastProgress}% → ${process.progress}%`);
           lastProgress = process.progress;
         }
         
@@ -59,9 +59,9 @@ async function checkProcess() {
         setTimeout(monitor, 3000);
         
       } catch (error) {
-        console.log(`❌ Error monitoreando: ${error.message}`);
+        console.log(`Error monitoreando: ${error.message}`);
         if (error.response?.status === 404) {
-          console.log('💡 Proceso ya no existe');
+          console.log('Proceso ya no existe');
         }
       }
     };
@@ -70,7 +70,7 @@ async function checkProcess() {
     setTimeout(monitor, 2000);
     
   } catch (error) {
-    console.error('❌ Error:', error.message);
+    console.error('Error:', error.message);
   }
 }
 

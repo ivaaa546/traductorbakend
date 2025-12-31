@@ -33,13 +33,13 @@ export const processVideo = async (req, res) => {
       gender = req.fields.gender ? req.fields.gender[0] : null;
     }
 
-    console.log('📋 [DATOS RECIBIDOS]');
-    console.log(`  📹 filename: ${filename}`);
-    console.log(`  🌍 targetLanguage: ${targetLanguage}`);
-    console.log(`  🌐 sourceLanguage: ${sourceLanguage}`);
-    console.log(`  ⚙️ enableTranslation: ${enableTranslation}`);
-    console.log(`  🎙️ enableDubbing: ${enableDubbing}`);
-    if (gender) console.log(`  👤 gender: ${gender}`);
+    console.log('[DATOS RECIBIDOS]');
+    console.log(`  filename: ${filename}`);
+    console.log(`  targetLanguage: ${targetLanguage}`);
+    console.log(`  sourceLanguage: ${sourceLanguage}`);
+    console.log(`  enableTranslation: ${enableTranslation}`);
+    console.log(`  enableDubbing: ${enableDubbing}`);
+    if (gender) console.log(`  gender: ${gender}`);
 
     if (!filename) {
       return res.status(400).json({ error: 'Se requiere el nombre del archivo' });

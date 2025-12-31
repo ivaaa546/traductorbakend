@@ -107,21 +107,21 @@ export class TransformersTranslationService {
     }
 
     try {
-      console.log(`📦 Cargando modelo de traducción: ${model}`);
+      console.log(`Cargando modelo de traducción: ${model}`);
       
       const pipelineInstance = await pipeline('translation', model, {
         progress_callback: progressCallback || ((progress) => {
-          console.log(`⬇️ Descarga modelo: ${progress.status} (${Math.round(progress.progress || 0)}%)`);
+          console.log(`Descarga modelo: ${progress.status} (${Math.round(progress.progress || 0)}%)`);
         }),
         dtype: 'fp32' // Precisión para mejor calidad
       });
 
       this.models[modelKey] = pipelineInstance;
-      console.log(`✅ Modelo ${model} cargado exitosamente`);
+      console.log(`Modelo ${model} cargado exitosamente`);
       return pipelineInstance;
 
     } catch (error) {
-      console.error(`❌ Error cargando modelo ${model}:`, error.message);
+      console.error(`Error cargando modelo ${model}:`, error.message);
       throw new Error(`No se pudo cargar el modelo de traducción: ${error.message}`);
     }
   }
@@ -144,8 +144,8 @@ export class TransformersTranslationService {
         fs.mkdirSync(translationsDir, { recursive: true });
       }
 
-      console.log(`🌍 Iniciando traducción: ${sourceLang} → ${targetLang}`);
-      console.log(`📝 Texto original (${text.length} chars): ${text.substring(0, 100)}...`);
+      console.log(`Iniciando traducción: ${sourceLang} → ${targetLang}`);
+      console.log(`Texto original (${text.length} chars): ${text.substring(0, 100)}...`);
 
       // Obtener pipeline de traducción
       const translator = await this.getTranslationPipeline(sourceLang, targetLang);
@@ -187,7 +187,7 @@ export class TransformersTranslationService {
         throw new Error('La traducción devolvió texto vacío');
       }
 
-      console.log(`✅ Traducción exitosa: ${translatedText.substring(0, 100)}...`);
+      console.log(`Traducción exitosa: ${translatedText.substring(0, 100)}...`);
 
       // Guardar resultado en archivo
       const translationFile = path.join(
@@ -222,7 +222,7 @@ export class TransformersTranslationService {
       };
 
     } catch (error) {
-      console.error('❌ Error en TransformersTranslationService:', error.message);
+      console.error('Error en TransformersTranslationService:', error.message);
 
       // Guardar error para debugging
       try {
@@ -241,7 +241,7 @@ export class TransformersTranslationService {
 
         fs.writeFileSync(errorFile, JSON.stringify(errorData, null, 2));
       } catch (saveError) {
-        console.warn('⚠️ No se pudo guardar el archivo de error:', saveError.message);
+        console.warn('No se pudo guardar el archivo de error:', saveError.message);
       }
 
       // Usar fallback si el error es de carga de modelo
@@ -262,7 +262,7 @@ export class TransformersTranslationService {
 
   // Traducción de fallback simple
   static async fallbackTranslation(text, sourceLang, targetLang) {
-    console.warn('⚠️ Usando fallback de traducción simple');
+    console.warn('Usando fallback de traducción simple');
     
     const fallbackText = `[TRADUCCIÓN FALLBACK - Transformers.js no disponible] ${text}`;
 
@@ -285,7 +285,7 @@ export class TransformersTranslationService {
 
       fs.writeFileSync(fallbackFile, JSON.stringify(fallbackData, null, 2));
     } catch (saveError) {
-      console.warn('⚠️ No se pudo guardar el archivo de fallback:', saveError.message);
+      console.warn('No se pudo guardar el archivo de fallback:', saveError.message);
     }
 
     return {
@@ -352,7 +352,7 @@ export class TransformersTranslationService {
   // Limpiar modelos cacheados
   static clearModelCache() {
     this.models = {};
-    console.log('🗑️ Cache de modelos limpiado');
+    console.log('Cache de modelos limpiado');
   }
 
   // Obtener idiomas soportados

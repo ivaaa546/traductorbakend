@@ -100,23 +100,23 @@ export class ProcessManager {
 
       // Paso 1: Extraer audio
       process.steps.extraction.status = 'processing';
-      this.log(`📹 Paso 1: Extraer audio de ${videoName}`);
+      this.log(`Paso 1: Extraer audio de ${videoName}`);
 
       const audioPath = path.join(tempDir, 'audio', `${processId}-${videoName}.wav`);
       await VideoService.extractAudio(process.videoPath, audioPath);
 
       // Obtener duración del audio original para sincronización
       originalAudioDuration = await VideoService.getAudioDuration(audioPath);
-      this.log(`📏 Duración del audio original: ${originalAudioDuration.toFixed(2)}s`);
+      this.log(`Duración del audio original: ${originalAudioDuration.toFixed(2)}s`);
 
       process.steps.extraction.status = 'completed';
       process.progress = 25;
-      this.log(`✅ Paso 1 completado: Audio extraído en ${audioPath}`);
+      this.log(`Paso 1 completado: Audio extraído en ${audioPath}`);
 
       // Paso 2: Transcribir con Whisper
       process.steps.transcription.status = 'processing';
       process.progress = 30;
-      this.log(`🔊 Paso 2: Transcribiendo con Whisper...`);
+      this.log(`Paso 2: Transcribiendo con Whisper...`);
 
       const transcriptionResult = await WhisperService.transcribeAudio(audioPath, {
         language: options.sourceLanguage || 'auto',
@@ -129,7 +129,7 @@ export class ProcessManager {
 
       process.steps.transcription.status = 'completed';
       process.progress = 50;
-      this.log(`✅ Paso 2 completado: Transcripción exitosa: ${transcriptionResult.text.substring(0, 100)}...`);
+      this.log(`Paso 2 completado: Transcripción exitosa: ${transcriptionResult.text.substring(0, 100)}...`);
 
       let translatedText = transcriptionResult.text;
 
@@ -137,22 +137,22 @@ export class ProcessManager {
       if (options.enableTranslation && options.targetLanguage !== 'auto') {
         process.steps.translation.status = 'processing';
         process.progress = 60;
-        this.log(`🌍 Paso 3: Traduciendo texto...`);
+        this.log(`Paso 3: Traduciendo texto...`);
 
         // Logs detallados del paso de traducción
         this.log('\n' + '='.repeat(80));
-        this.log('📋 PASO 3: TRADUCCIÓN DE TEXTO');
+        this.log('PASO 3: TRADUCCIÓN DE TEXTO');
         this.log('='.repeat(80));
-        this.log(`📝 Texto original (${transcriptionResult.text.length} caracteres):`);
+        this.log(`Texto original (${transcriptionResult.text.length} caracteres):`);
         this.log(`"${transcriptionResult.text}"`);
-        this.log(`🌍 Idioma origen: ${options.sourceLanguage}`);
-        this.log(`🎯 Idioma destino: ${options.targetLanguage}`);
-        this.log(`⚙️ Traducción habilitada: ${options.enableTranslation}`);
+        this.log(`Idioma origen: ${options.sourceLanguage}`);
+        this.log(`Idioma destino: ${options.targetLanguage}`);
+        this.log(`Traducción habilitada: ${options.enableTranslation}`);
 
         if (options.enableTranslation && options.targetLanguage !== 'auto') {
           process.steps.translation.status = 'processing';
           process.progress = 60;
-          this.log(`\n🔄 [INICIANDO TRADUCCIÓN] Status: processing | Progreso: ${process.progress}%`);
+          this.log(`\n[INICIANDO TRADUCCIÓN] Status: processing | Progreso: ${process.progress}%`);
 
           // Intentar con cada servicio en orden
           let translationResult = null;
@@ -160,18 +160,18 @@ export class ProcessManager {
 
           for (let i = 0; i < services.length; i++) {
             const serviceName = services[i];
-            this.log(`\n🔍 [INTENTO ${i + 1}/${services.length}] Probando servicio: ${serviceName}`);
+            this.log(`\n[INTENTO ${i + 1}/${services.length}] Probando servicio: ${serviceName}`);
 
             try {
               if (serviceName === 'HybridTranslationService') {
-                this.log('🌐 [HYBRID] Usando Google Translate + Fallback...');
+                this.log('[HYBRID] Usando Google Translate + Fallback...');
                 translationResult = await HybridTranslationService.translate(
                   transcriptionResult.text,
                   options.sourceLanguage,
                   options.targetLanguage
                 );
               } else if (serviceName === 'TransformersTranslationService') {
-                this.log('🤖 [TRANSFORMERS.JS] Cargando modelo de IA local...');
+                this.log('[TRANSFORMERS.JS] Cargando modelo de IA local...');
                 const { TransformersTranslationService } = await import('./transformersTranslationService.js');
                 translationResult = await TransformersTranslationService.translate(
                   transcriptionResult.text,
@@ -179,7 +179,7 @@ export class ProcessManager {
                   options.targetLanguage
                 );
               } else if (serviceName === 'LibreTranslateService') {
-                this.log('🔄 [LIBRETRANSLATE] Intentando servicio local...');
+                this.log('[LIBRETRANSLATE] Intentando servicio local...');
                 translationResult = await LibreTranslateService.translate(
                   transcriptionResult.text,
                   options.sourceLanguage,
@@ -187,17 +187,17 @@ export class ProcessManager {
                 );
               }
 
-              this.log(`📊 [RESULTADO ${serviceName}]:`);
-              this.log(`  ✅ Success: ${translationResult.success}`);
-              this.log(`  🔧 Servicio: ${translationResult.service}`);
+              this.log(`[RESULTADO ${serviceName}]:`);
+              this.log(`  Success: ${translationResult.success}`);
+              this.log(`  Servicio: ${translationResult.service}`);
 
               if (translationResult.success) {
-                this.log(`  🌍 Traducción: "${translationResult.translatedText}"`);
-                this.log(`  📈 Confidence: ${translationResult.confidence || 'N/A'}`);
-                this.log(`  ⏱️ Tiempo: ${translationResult.processingTime || 'N/A'}ms`);
+                this.log(`  Traducción: "${translationResult.translatedText}"`);
+                this.log(`  Confidence: ${translationResult.confidence || 'N/A'}`);
+                this.log(`  Tiempo: ${translationResult.processingTime || 'N/A'}ms`);
 
                 if (translationResult.fallback) {
-                  this.log(`  ⚠️  Es Fallback: ${translationResult.message}`);
+                  this.log(`  Es Fallback: ${translationResult.message}`);
                 }
 
                 process.steps.translation.status = 'completed';
@@ -206,24 +206,24 @@ export class ProcessManager {
                 // CRITICAL FIX: Actualizar el texto traducido para usarlo en el siguiente paso
                 translatedText = translationResult.translatedText;
 
-                this.log(`\n✅ [ÉXITO] ${serviceName} funcionó correctamente!`);
-                this.log(`📈 [PROGRESO] Status: completed | Progreso: ${process.progress}%`);
-                this.log(`✅ Paso 3 completado: Traducción exitosa (${translationResult.service})`);
+                this.log(`\n[ÉXITO] ${serviceName} funcionó correctamente!`);
+                this.log(`[PROGRESO] Status: completed | Progreso: ${process.progress}%`);
+                this.log(`Paso 3 completado: Traducción exitosa (${translationResult.service})`);
                 break; // Salir del bucle si funcionó
 
               } else {
-                this.log(`  ❌ Error: ${translationResult.error}`);
-                this.log(`🔄 [CONTINUAR] Probando siguiente servicio...`);
+                this.log(`  Error: ${translationResult.error}`);
+                this.log(`[CONTINUAR] Probando siguiente servicio...`);
               }
 
             } catch (serviceError) {
-              this.log(`  ❌ Error crítico ${serviceName}: ${serviceError.message}`);
-              this.log(`🔄 [CONTINUAR] Probando siguiente servicio...`);
+              this.log(`  Error crítico ${serviceName}: ${serviceError.message}`);
+              this.log(`[CONTINUAR] Probando siguiente servicio...`);
             }
           }
 
           if (!translationResult || !translationResult.success) {
-            this.log(`\n⚠️ [TODOS FALLARON] Usando texto original sin traducción`);
+            this.log(`\n[TODOS FALLARON] Usando texto original sin traducción`);
             translationResult = {
               success: true,
               originalText: transcriptionResult.text,
@@ -235,19 +235,19 @@ export class ProcessManager {
               message: 'Todos los servicios de traducción fallaron'
             };
             process.steps.translation.status = 'skipped';
-            this.log('⚠️ Traducción fallida, usando texto original', 'warn');
+            this.log('Traducción fallida, usando texto original', 'warn');
           }
 
           // Resumen del paso 3
           this.log('\n' + '-'.repeat(80));
-          this.log('📋 [RESUMEN PASO 3] TRADUCCIÓN COMPLETADA');
+          this.log('[RESUMEN PASO 3] TRADUCCIÓN COMPLETADA');
           this.log('-'.repeat(80));
-          this.log(`✅ Status final: ${process.steps.translation.status}`);
-          this.log(`🔧 Servicio usado: ${translationResult.service}`);
-          this.log(`📝 Longitud original: ${transcriptionResult.text ? transcriptionResult.text.length : 0} chars`);
-          this.log(`🌍 Longitud traducida: ${translationResult.translatedText ? translationResult.translatedText.length : 0} chars`);
-          this.log(`🎯 Idiomas: ${translationResult.sourceLanguage} → ${translationResult.targetLanguage}`);
-          this.log(`⏱️ Timestamp: ${new Date().toISOString()}`);
+          this.log(`Status final: ${process.steps.translation.status}`);
+          this.log(`Servicio usado: ${translationResult.service}`);
+          this.log(`Longitud original: ${transcriptionResult.text ? transcriptionResult.text.length : 0} chars`);
+          this.log(`Longitud traducida: ${translationResult.translatedText ? translationResult.translatedText.length : 0} chars`);
+          this.log(`Idiomas: ${translationResult.sourceLanguage} → ${translationResult.targetLanguage}`);
+          this.log(`Timestamp: ${new Date().toISOString()}`);
           this.log('='.repeat(80) + '\n');
 
         } else {
@@ -260,7 +260,7 @@ export class ProcessManager {
       if (options.enableDubbing && translatedText && translatedText.length > 0) {
         process.steps.dubbing.status = 'processing';
         process.progress = 85;
-        this.log(`🎙️ Paso 4: Generando audio doblado...`);
+        this.log(`Paso 4: Generando audio doblado...`);
 
         try {
           // 4.1 Detectar género de la voz original (o usar el especificado manualmente)
@@ -269,16 +269,16 @@ export class ProcessManager {
           if (options.gender) {
             // Usar género especificado manualmente
             detectedGender = options.gender.toLowerCase();
-            this.log(`👤 Género especificado manualmente: ${detectedGender.toUpperCase()}`);
+            this.log(`Género especificado manualmente: ${detectedGender.toUpperCase()}`);
           } else {
             // Auto-detectar género
-            this.log(`🔍 Detectando género de la voz original...`);
+            this.log(`Detectando género de la voz original...`);
             try {
               const genderResult = await GenderDetectionService.detectGender(audioPath);
               detectedGender = genderResult.gender;
-              this.log(`   🚹/🚺 Género detectado: ${detectedGender.toUpperCase()} (Confianza: ${(genderResult.confidence * 100).toFixed(0)}%)`);
+              this.log(`   Género detectado: ${detectedGender.toUpperCase()} (Confianza: ${(genderResult.confidence * 100).toFixed(0)}%)`);
             } catch (genderError) {
-              this.log(`   ⚠️ Error detectando género, usando default (male): ${genderError.message}`);
+              this.log(`   Error detectando género, usando default (male): ${genderError.message}`);
             }
           }
 
@@ -292,7 +292,7 @@ export class ProcessManager {
           if (detectedGender === 'female') {
             synthesisOptions.lengthScale = 0.85;  // Hablar un poco más rápido (más agudo)
             synthesisOptions.noiseScale = 0.4;    // Menos ruido (más claro)
-            this.log(`   🎵 Aplicando ajustes para voz femenina`);
+            this.log(`   Aplicando ajustes para voz femenina`);
           }
 
           let dubbingResult;
@@ -300,7 +300,7 @@ export class ProcessManager {
           // Estrategia: Hombres con Piper (local), Mujeres con Edge TTS (mejor calidad)
           if (detectedGender === 'female') {
             // Voces femeninas: Intentar Edge TTS primero
-            this.log(`🎤 Usando Edge TTS para voz femenina...`);
+            this.log(`Usando Edge TTS para voz femenina...`);
             dubbingResult = await EdgeTTSService.synthesize(
               translatedText,
               options.targetLanguage || translationResult.targetLanguage,
@@ -310,7 +310,7 @@ export class ProcessManager {
 
             // Si Edge TTS falla, usar Piper como fallback
             if (!dubbingResult.success) {
-              this.log(`⚠️ Edge TTS falló, usando Piper TTS como fallback...`);
+              this.log(`Edge TTS falló, usando Piper TTS como fallback...`);
               dubbingResult = await PiperTTSService.synthesize(
                 translatedText,
                 options.targetLanguage || translationResult.targetLanguage,
@@ -320,7 +320,7 @@ export class ProcessManager {
             }
           } else {
             // Voces masculinas: Usar Piper TTS directamente (más rápido y local)
-            this.log(`🎤 Usando Piper TTS para voz masculina...`);
+            this.log(`Usando Piper TTS para voz masculina...`);
             dubbingResult = await PiperTTSService.synthesize(
               translatedText,
               options.targetLanguage || translationResult.targetLanguage,
@@ -334,28 +334,28 @@ export class ProcessManager {
 
             // Si usamos Piper TTS, estirar el audio para que coincida con la duración original
             if (dubbingResult.service === 'piper-tts') {
-              this.log(`🔧 Ajustando duración del audio Piper TTS para sincronización...`);
+              this.log(`Ajustando duración del audio Piper TTS para sincronización...`);
               try {
                 const stretchedAudioPath = await VideoService.stretchAudioToMatch(
                   dubbedAudioPath,
                   originalAudioDuration
                 );
                 dubbedAudioPath = stretchedAudioPath;
-                this.log(`✅ Audio estirado para coincidir con duración original`);
+                this.log(`Audio estirado para coincidir con duración original`);
               } catch (stretchError) {
-                this.log(`⚠️ No se pudo estirar el audio, usando original: ${stretchError.message}`, 'warn');
+                this.log(`No se pudo estirar el audio, usando original: ${stretchError.message}`, 'warn');
               }
             }
 
             process.steps.dubbing.status = 'completed';
-            this.log(`✅ Paso 4 completado: Audio doblado generado`);
+            this.log(`Paso 4 completado: Audio doblado generado`);
           } else {
-            this.log('⚠️ Doblaje fallido, usando audio original', 'warn');
+            this.log('Doblaje fallido, usando audio original', 'warn');
             process.steps.dubbing.status = 'skipped';
             process.progress = 85;
           }
         } catch (dubError) {
-          this.log(`⚠️ Error en doblaje: ${dubError.message}`, 'warn');
+          this.log(`Error en doblaje: ${dubError.message}`, 'warn');
           process.steps.dubbing.status = 'skipped';
           process.steps.dubbing.error = dubError.message;
         }
@@ -364,7 +364,7 @@ export class ProcessManager {
       // Paso 5: Unir audio doblado al video original
       process.steps.merging.status = 'processing';
       process.progress = 90;
-      this.log(`🎬 Paso 5: Uniendo audio doblado al video...`);
+      this.log(`Paso 5: Uniendo audio doblado al video...`);
 
       const outputPath = path.resolve(__dirname, '../../uploads', `processed-${processId}-${videoName}.mp4`);
 
@@ -385,16 +385,16 @@ export class ProcessManager {
           steps: process.steps
         };
 
-        this.log(`✅ Proceso ${processId} completado exitosamente!`);
+        this.log(`Proceso ${processId} completado exitosamente!`);
 
       } catch (error) {
-        this.log(`❌ Error en proceso ${processId}: ${error.message}`, 'error');
+        this.log(`Error en proceso ${processId}: ${error.message}`, 'error');
         process.status = 'failed';
         process.error = error.message;
         process.progress = 0;
       }
     } catch (processError) {
-      this.log(`❌ Error crítico en processManager: ${processError.message}`, 'error');
+      this.log(`Error crítico en processManager: ${processError.message}`, 'error');
       if (process) {
         process.status = 'failed';
         process.error = processError.message;
@@ -444,7 +444,7 @@ export class ProcessManager {
       }
     }
 
-    console.log(`🧹 Limpieza de procesos: ${cleaned} procesos eliminados`);
+      console.log(`Limpieza de procesos: ${cleaned} procesos eliminados`);
     return cleaned;
   }
 
@@ -455,7 +455,7 @@ export class ProcessManager {
     if (process && process.status === 'processing') {
       process.status = 'cancelled';
       process.progress = 0;
-      console.log(`🚫 Proceso ${processId} cancelado`);
+      console.log(`Proceso ${processId} cancelado`);
       return true;
     }
   }
@@ -475,7 +475,7 @@ export class ProcessManager {
   }
   // Reiniciar (opcional)
   restartAllProcesses() {
-    console.log('🔄 Reiniciando todos los procesos...');
+    console.log('Reiniciando todos los procesos...');
 
     const activeProcesses = this.getActiveProcesses();
 

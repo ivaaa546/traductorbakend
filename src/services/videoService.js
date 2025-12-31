@@ -24,11 +24,11 @@ export class VideoService {
         .audioChannels(1)
         .format('wav')
         .on('end', () => {
-          console.log(`✅ Audio extraído como WAV: ${wavPath}`);
+          console.log(`Audio extraído como WAV: ${wavPath}`);
           resolve(wavPath);
         })
         .on('error', (err) => {
-          console.error('❌ Error extrayendo audio:', err.message);
+          console.error('Error extrayendo audio:', err.message);
           reject(err);
         })
         .run();
@@ -48,11 +48,11 @@ export class VideoService {
           '-shortest'      // Cortar al stream más corto
         ])
         .on('end', () => {
-          console.log(`✅ Video procesado: ${outputPath}`);
+          console.log(`Video procesado: ${outputPath}`);
           resolve(outputPath);
         })
         .on('error', (err) => {
-          console.error('❌ Error uniendo audio:', err.message);
+          console.error('Error uniendo audio:', err.message);
           reject(err);
         })
         .save(outputPath);
@@ -93,11 +93,11 @@ export class VideoService {
         // Calcular factor de estiramiento
         const stretchFactor = targetDuration / currentDuration;
 
-        console.log(`🔧 Estirando audio: ${currentDuration.toFixed(2)}s → ${targetDuration.toFixed(2)}s (factor: ${stretchFactor.toFixed(3)})`);
+        console.log(`Estirando audio: ${currentDuration.toFixed(2)}s → ${targetDuration.toFixed(2)}s (factor: ${stretchFactor.toFixed(3)})`);
 
         // Si la diferencia es menor al 5%, no estirar
         if (Math.abs(stretchFactor - 1.0) < 0.05) {
-          console.log(`✅ Audio ya está sincronizado (diferencia < 5%)`);
+          console.log(`Audio ya está sincronizado (diferencia < 5%)`);
           resolve(audioPath);
           return;
         }
@@ -126,11 +126,11 @@ export class VideoService {
         ffmpeg(audioPath)
           .audioFilters(filterString)
           .on('end', () => {
-            console.log(`✅ Audio estirado guardado en: ${stretchedPath}`);
+            console.log(`Audio estirado guardado en: ${stretchedPath}`);
             resolve(stretchedPath);
           })
           .on('error', (err) => {
-            console.error('❌ Error estirando audio:', err.message);
+            console.error('Error estirando audio:', err.message);
             reject(err);
           })
           .save(stretchedPath);

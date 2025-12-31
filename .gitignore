@@ -15,4 +15,7 @@
 
 # Builds y releases
 /Release/
-/build/ 
+/build/
+
+# Dependencias externas
+/whisper.cpp/ 

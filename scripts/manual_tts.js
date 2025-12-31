@@ -21,7 +21,7 @@ async function generateAudio() {
         const translationsDir = path.join(BACKEND_ROOT, 'temp', 'translations');
 
         if (!fs.existsSync(translationsDir)) {
-            console.error('❌ No se encontró el directorio de traducciones');
+            console.error('No se encontró el directorio de traducciones');
             return;
         }
 
@@ -31,26 +31,26 @@ async function generateAudio() {
             .reverse();
 
         if (files.length === 0) {
-            console.error('❌ No se encontraron archivos de traducción');
+            console.error('No se encontraron archivos de traducción');
             return;
         }
 
         const translationFile = path.join(translationsDir, files[0]);
-        console.log(`📄 Usando archivo de traducción: ${files[0]}`);
+        console.log(`Usando archivo de traducción: ${files[0]}`);
 
         // Load translation
         const translation = JSON.parse(fs.readFileSync(translationFile, 'utf-8'));
 
         if (!translation.translatedText) {
-            console.error('❌ El archivo no contiene texto traducido');
+            console.error('El archivo no contiene texto traducido');
             return;
         }
 
-        console.log(`📝 Texto a sintetizar (${translation.translatedText.length} caracteres):`);
+        console.log(`Texto a sintetizar (${translation.translatedText.length} caracteres):`);
         console.log(translation.translatedText.substring(0, 200) + '...\n');
 
         // Generate audio
-        console.log('🎙️ Generando audio con Piper TTS...');
+        console.log('Generando audio con Piper TTS...');
         const result = await PiperTTSService.synthesize(
             translation.translatedText,
             translation.targetLanguage || 'es',
@@ -58,17 +58,17 @@ async function generateAudio() {
         );
 
         if (result.success) {
-            console.log('✅ Audio generado exitosamente!');
-            console.log(`📁 Ruta: ${result.audioPath}`);
-            console.log(`⏱️  Duración: ${result.duration?.toFixed(2)}s`);
-            console.log(`📦 Tamaño: ${(result.size / 1024).toFixed(2)} KB`);
-            console.log(`🎵 Voz: ${result.voice}`);
+            console.log('Audio generado exitosamente!');
+            console.log(`Ruta: ${result.audioPath}`);
+            console.log(`Duración: ${result.duration?.toFixed(2)}s`);
+            console.log(`Tamaño: ${(result.size / 1024).toFixed(2)} KB`);
+            console.log(`Voz: ${result.voice}`);
         } else {
-            console.error('❌ Error al generar audio:', result.error);
+            console.error('Error al generar audio:', result.error);
         }
 
     } catch (error) {
-        console.error('❌ Error:', error.message);
+        console.error('Error:', error.message);
         console.error(error.stack);
     }
 }

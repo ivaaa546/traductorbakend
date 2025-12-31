@@ -24,7 +24,7 @@ export class GenderDetectionService {
      */
     static async detectGender(audioPath) {
         try {
-            console.log(`🔍 Analizando género de voz en: ${path.basename(audioPath)}`);
+            console.log(`Analizando género de voz en: ${path.basename(audioPath)}`);
 
             // 1. Obtener audio crudo (PCM) con FFmpeg
             // Convertimos a mono, 16kHz, 16-bit PCM
@@ -51,7 +51,7 @@ export class GenderDetectionService {
             if (distance < 15) confidence = 0.5; // Zona ambigua
             else if (distance > 40) confidence = 0.95; // Muy claro
 
-            console.log(`📊 Análisis de género completado:
+            console.log(`Análisis de género completado:
       - Pitch detectado: ${pitch.toFixed(2)} Hz
       - Umbral: ${this.config.GENDER_THRESHOLD} Hz
       - Género inferido: ${gender.toUpperCase()}
@@ -64,7 +64,7 @@ export class GenderDetectionService {
             };
 
         } catch (error) {
-            console.error('❌ Error detectando género:', error.message);
+            console.error('Error detectando género:', error.message);
             // Default a hombre en caso de error (o lo que sea más común)
             return { gender: 'male', pitch: 0, confidence: 0, error: error.message };
         }

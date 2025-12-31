@@ -82,7 +82,7 @@ export class LibreTranslateService {
       };
 
     } catch (error) {
-      console.error('❌ Error en LibreTranslate:', error.message);
+      console.error('Error en LibreTranslate:', error.message);
 
       // Intentar fallback con Google Translate API (si está disponible)
       const fallbackResult = await this.tryFallbackTranslation(text, sourceLang, targetLang);
@@ -101,13 +101,13 @@ export class LibreTranslateService {
             timestamp: new Date().toISOString()
           }, null, 2);
 
-          console.log(`📝 Escribiendo fallback (Length: ${dataToWrite.length}): ${dataToWrite.substring(0, 50)}...`);
+          console.log(`Escribiendo fallback (Length: ${dataToWrite.length}): ${dataToWrite.substring(0, 50)}...`);
 
           fs.writeFileSync(translationFile, dataToWrite);
 
-          console.log(`📝 Traducción fallback guardada CORRETAMENTE en: ${translationFile}`);
+          console.log(`Traducción fallback guardada CORRETAMENTE en: ${translationFile}`);
         } catch (saveError) {
-          console.warn('⚠️ No se pudo guardar el archivo de traducción fallback:', saveError.message);
+          console.warn('No se pudo guardar el archivo de traducción fallback:', saveError.message);
         }
 
         return fallbackResult;
@@ -140,7 +140,7 @@ export class LibreTranslateService {
     let lastError;
     for (let attempt = 1; attempt <= this.config.maxRetries; attempt++) {
       try {
-        console.log(`🌐 Intentando traducción (intento ${attempt}/${this.config.maxRetries})`);
+        console.log(`Intentando traducción (intento ${attempt}/${this.config.maxRetries})`);
 
         const response = await axios.post(
           `${this.config.apiUrl}/translate`,
@@ -157,7 +157,7 @@ export class LibreTranslateService {
 
       } catch (error) {
         lastError = error;
-        console.warn(`⚠️ Intento ${attempt} fallido: ${error.message}`);
+        console.warn(`Intento ${attempt} fallido: ${error.message}`);
 
         // Esperar antes del siguiente intento
         if (attempt < this.config.maxRetries) {
@@ -173,7 +173,7 @@ export class LibreTranslateService {
   static async tryFallbackTranslation(text, sourceLang, targetLang) {
     try {
       // Fallback a traducción simulada para permitir probar el resto del pipeline
-      console.warn('⚠️ Usando fallback - traducción simulada (LibreTranslate no disponible)');
+      console.warn('Usando fallback - traducción simulada (LibreTranslate no disponible)');
 
       const mockedTranslation = `[TRADUCCIÓN SIMULADA] ${text}`;
 
@@ -242,10 +242,10 @@ export class LibreTranslateService {
         }
       });
 
-      console.log(`🧹 Limpieza de traducciones: ${cleaned} archivos eliminados`);
+      console.log(`Limpieza de traducciones: ${cleaned} archivos eliminados`);
       return cleaned;
     } catch (error) {
-      console.error('❌ Error en limpieza de traducciones:', error.message);
+      console.error('Error en limpieza de traducciones:', error.message);
       return 0;
     }
   }

@@ -15,7 +15,7 @@ export class WhisperService {
         temperature = 0
       } = options;
 
-      console.log(`🔊 Iniciando transcripción con whisper.cpp: ${audioPath}`);
+      console.log(`Iniciando transcripción con whisper.cpp: ${audioPath}`);
 
       // Usar whisper.cpp local
       const result = await WhisperCppService.transcribeAudio(audioPath, {
@@ -26,14 +26,14 @@ export class WhisperService {
       });
 
       if (result.success) {
-        console.log(`✅ Transcripción completada: ${result.text.substring(0, 100)}...`);
+        console.log(`Transcripción completada: ${result.text.substring(0, 100)}...`);
         return result;
       } else {
         throw new Error(result.error);
       }
 
     } catch (error) {
-      console.error('❌ Error en WhisperService:', error.message);
+      console.error('Error en WhisperService:', error.message);
 
       // Fallback a transcripción local si whisper.cpp no está disponible
       if (error.message.includes('no encontrado') || error.message.includes('not found')) {
@@ -50,7 +50,7 @@ export class WhisperService {
 
   // Transcripción fallback (simulada)
   static async getFallbackTranscription(audioPath, options = {}) {
-    console.log('⚠️ Usando transcripción fallback (simulada)');
+    console.log('Usando transcripción fallback (simulada)');
 
     try {
       const audioFileName = path.basename(audioPath, path.extname(audioPath));

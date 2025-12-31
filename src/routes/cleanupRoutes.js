@@ -18,7 +18,7 @@ router.post('/perform', async (req, res) => {
       maxAgeHours 
     } = req.body;
 
-    console.log(`🧹 Iniciando limpieza manual (force: ${force}, dirs: ${directories.join(', ')})`);
+    console.log(`Iniciando limpieza manual (force: ${force}, dirs: ${directories.join(', ')})`);
 
     let result;
     if (force) {
@@ -48,7 +48,7 @@ router.post('/perform', async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error en limpieza manual:', error.message);
+    console.error('Error en limpieza manual:', error.message);
     res.status(500).json({
       success: false,
       error: error.message,
@@ -69,7 +69,7 @@ router.get('/stats', async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error obteniendo estadísticas de almacenamiento:', error.message);
+    console.error('Error obteniendo estadísticas de almacenamiento:', error.message);
     res.status(500).json({
       success: false,
       error: error.message,
@@ -113,7 +113,7 @@ router.get('/directories', (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error obteniendo información de directorios:', error.message);
+    console.error('Error obteniendo información de directorios:', error.message);
     res.status(500).json({
       success: false,
       error: error.message,
@@ -144,7 +144,7 @@ router.post('/configure', (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error configurando cleanup:', error.message);
+    console.error('Error configurando cleanup:', error.message);
     res.status(500).json({
       success: false,
       error: error.message,
@@ -186,7 +186,7 @@ router.get('/history', (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ Error obteniendo historial de limpieza:', error.message);
+    console.error('Error obteniendo historial de limpieza:', error.message);
     res.status(500).json({
       success: false,
       error: error.message,
